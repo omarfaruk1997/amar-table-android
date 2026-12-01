@@ -27,6 +27,7 @@ public class MainActivity extends Activity {
     private final ArrayList<JSONObject> customers = new ArrayList<>();
     private JSONArray expenses = new JSONArray();
     private LinearLayout root, listArea;
+    private ScrollView listScroll;
     private EditText search;
     private int selectedCustomer = -1;
     private boolean darkMode = false;
@@ -226,11 +227,11 @@ public class MainActivity extends Activity {
         sp.bottomMargin = dp(12);
         root.addView(search, sp);
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
+        listScroll = new ScrollView(this);
+        listScroll.setFillViewport(true);
         listArea = column();
-        scroll.addView(listArea);
-        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        listScroll.addView(listArea);
+        root.addView(listScroll, new LinearLayout.LayoutParams(-1, 0, 1));
     }
 
     private void showCustomers() {
@@ -1233,8 +1234,15 @@ public class MainActivity extends Activity {
                         p.put("price", pr);
                         p.put("unit", un);
                         if (index < 0) arr.put(p);
+                        int savedScrollY = listScroll == null ? 0 : listScroll.getScrollY();
+                        String savedFilter = search == null ? "" : search.getText().toString();
+                        int customerIndex = selectedCustomer;
                         saveData();
-                        showProducts(selectedCustomer);
+                        showProducts(customerIndex);
+                        if (!savedFilter.isEmpty()) search.setText(savedFilter);
+                        if (listScroll != null) {
+                            listScroll.post(() -> listScroll.scrollTo(0, savedScrollY));
+                        }
                     } catch (Exception ignored) {}
                 }
             })
