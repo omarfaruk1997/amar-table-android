@@ -1124,6 +1124,7 @@ public class MainActivity extends Activity {
             final int ix = i;
             String name = p.optString("name");
             String price = p.optString("price");
+            String unit = p.optString("unit");
             if (!name.toLowerCase(Locale.ROOT).contains(q)) continue;
 
             LinearLayout card = row();
@@ -1144,7 +1145,7 @@ public class MainActivity extends Activity {
             card.addView(productMark, productMarkParams);
             LinearLayout info = column();
             info.addView(label(name, 13, true, INK));
-            TextView priceLabel = label("৳  " + price, 12, true, darkMode ? Color.rgb(255, 218, 145) : Color.rgb(145, 105, 40));
+            TextView priceLabel = label("৳  " + price + (unit.trim().isEmpty() ? "" : " / " + unit), 12, true, darkMode ? Color.rgb(255, 218, 145) : Color.rgb(145, 105, 40));
             priceLabel.setPadding(dp(5), dp(2), dp(5), dp(2));
             priceLabel.setBackground(shape(darkMode ? Color.rgb(61, 53, 39) : Color.rgb(249, 243, 230), Color.rgb(224, 204, 164), 10));
             priceLabel.setGravity(Gravity.CENTER_VERTICAL);
@@ -1203,15 +1204,19 @@ public class MainActivity extends Activity {
         form.setPadding(dp(4), dp(5), dp(4), 0);
         EditText name = field("পণ্যের নাম", android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, false);
         EditText price = field("দাম", android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL, false);
+        EditText unit = field("ইউনিট (যেমন: পিস, কেজি, লিটার)", android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, false);
         form.addView(name);
         addGap(form, 10);
         form.addView(price);
+        addGap(form, 10);
+        form.addView(unit);
 
         JSONArray arr = customers.get(selectedCustomer).optJSONArray("products");
         if (index >= 0) {
             JSONObject p = arr.optJSONObject(index);
             name.setText(p.optString("name"));
             price.setText(p.optString("price"));
+            unit.setText(p.optString("unit"));
         }
 
         new AlertDialog.Builder(this)
@@ -1220,11 +1225,13 @@ public class MainActivity extends Activity {
             .setPositiveButton("সংরক্ষণ", (d, w) -> {
                 String n = name.getText().toString().trim();
                 String pr = price.getText().toString().trim();
+                String un = unit.getText().toString().trim();
                 if (!n.isEmpty()) {
                     try {
                         JSONObject p = index < 0 ? new JSONObject() : arr.getJSONObject(index);
                         p.put("name", n);
                         p.put("price", pr);
+                        p.put("unit", un);
                         if (index < 0) arr.put(p);
                         saveData();
                         showProducts(selectedCustomer);
