@@ -30,6 +30,8 @@ public class MainActivity extends Activity {
     private ScrollView listScroll;
     private EditText search;
     private int selectedCustomer = -1;
+    private int customerListScrollY = 0;
+    private String customerListFilter = "";
     private boolean darkMode = false;
     private static final int REQUEST_BACKUP_EXPORT = 7101;
     private static final int REQUEST_BACKUP_IMPORT = 7102;
@@ -362,7 +364,7 @@ public class MainActivity extends Activity {
             card.addView(content);
             call.setOnClickListener(v -> dialCustomer(phone));
 
-            card.setOnClickListener(v -> showProducts(index));
+            card.setOnClickListener(v -> openCustomer(index));
             edit.setOnClickListener(v -> customerDialog(index));
             delete.setOnClickListener(v -> confirmDeleteCustomer(index));
 
@@ -640,7 +642,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams backParams = new LinearLayout.LayoutParams(-1, dp(40));
         backParams.bottomMargin = dp(10);
         listArea.addView(back, 1, backParams);
-        back.setOnClickListener(v -> showCustomers());
+        back.setOnClickListener(v -> returnToCustomerList());
 
         LinearLayout totals = row();
         totals.setPadding(dp(12), dp(13), dp(12), dp(13));
@@ -1047,6 +1049,23 @@ public class MainActivity extends Activity {
             })
             .setNegativeButton("বাতিল", null)
             .show();
+    }
+
+    private void openCustomer(int index) {
+        customerListScrollY = listScroll == null ? 0 : listScroll.getScrollY();
+        customerListFilter = search == null ? "" : search.getText().toString();
+        showProducts(index);
+    }
+
+    private void returnToCustomerList() {
+        showCustomers();
+        if (!customerListFilter.isEmpty()) search.setText(customerListFilter);
+        if (listScroll != null) listScroll.post(() -> listScroll.scrollTo(0, customerListScrollY));
+    }
+
+    @Override public void onBackPressed() {
+        if (selectedCustomer >= 0) returnToCustomerList();
+        else super.onBackPressed();
     }
 
     private void showProducts(int index) {
