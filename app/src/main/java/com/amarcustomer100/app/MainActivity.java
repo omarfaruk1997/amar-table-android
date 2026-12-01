@@ -1060,7 +1060,21 @@ public class MainActivity extends Activity {
     private void returnToCustomerList() {
         showCustomers();
         if (!customerListFilter.isEmpty()) search.setText(customerListFilter);
-        if (listScroll != null) listScroll.post(() -> listScroll.scrollTo(0, customerListScrollY));
+
+        // Wait until the complete customer list has been measured before restoring
+        // the previous scroll offset; an early post() can be clamped to zero.
+        final ScrollView targetScroll = listScroll;
+        if (targetScroll != null) {
+            final android.view.ViewTreeObserver observer = targetScroll.getViewTreeObserver();
+            observer.addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                @Override public void onGlobalLayout() {
+                    if (targetScroll.getViewTreeObserver().isAlive()) {
+                        targetScroll.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                    }
+                    targetScroll.scrollTo(0, customerListScrollY);
+                }
+            });
+        }
     }
 
     @Override public void onBackPressed() {
@@ -1086,7 +1100,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, dp(42));
         bp.bottomMargin = dp(12);
         root.addView(back, 3, bp);
-        back.setOnClickListener(v -> showCustomers());
+        back.setOnClickListener(v -> returnToCustomerList());
 
         TextView shareReport = action("↗   কাস্টমার রিপোর্ট শেয়ার করুন",
                 darkMode ? Color.rgb(37, 51, 70) : Color.rgb(245, 239, 226),
