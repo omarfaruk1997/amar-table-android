@@ -1019,8 +1019,14 @@ public class MainActivity extends Activity {
                         c.put("phone", phone.getText().toString().trim());
                     } catch (Exception ignored) {}
                 }
+                int savedScrollY = listScroll == null ? 0 : listScroll.getScrollY();
+                String savedFilter = search == null ? "" : search.getText().toString();
                 saveData();
                 showCustomers();
+                if (!savedFilter.isEmpty()) search.setText(savedFilter);
+                if (listScroll != null) {
+                    listScroll.post(() -> listScroll.scrollTo(0, savedScrollY));
+                }
             })
             .setNegativeButton("বাতিল", null)
             .show();
